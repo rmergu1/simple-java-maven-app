@@ -1,12 +1,12 @@
-FROM ubuntu
-RUN apt update && apt install default-jdk -y
-RUN apt install curl -y
-RUN mkdir /opt/tomcat/
+FROM ubuntu:22.04@sha256:<pinned-digest>
+
+RUN apt-get update && \
+apt-get install -y --no-install-recommends default-jdk curl ca-certificates && \
+rm -rf /var/lib/apt/lists/* && \
+groupadd -r tomcat && useradd -r -g tomcat -d /opt/tomcat -s /sbin/nologin tomcat && \
+mkdir -p /opt/tomcat
 
 WORKDIR /opt/tomcat
-RUN curl -O https://downloads.apache.org/tomcat/tomcat-9/v9.0.65/bin/apache-tomcat-9.0.65.tar.gz
-RUN tar xvfz apache*.tar.gz
-RUN mv apache-tomcat-*/* /opt/tomcat/.
 ADD ./target/*.war /opt/tomcat/webapps/
 RUN mv /opt/tomcat/webapps/*.war /opt/tomcat/webapps/myapp.war
 EXPOSE 8080
